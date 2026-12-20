@@ -1,6 +1,7 @@
 ﻿using LmsLinq;
 using LmsLinq.Data;
 using LmsLinq.Models;
+using System.Reflection;
 
 // Pure C# (.NET 10) in-memory LMS — practice LINQ against real-shaped data.
 var db = LmsDb.CreateSeeded(seed: 42);
@@ -28,16 +29,52 @@ foreach (var name in names)
 }
 */
 // Q01
-var today = new DateTime(2026, 3, 15);
-var students = db.StudentList
-    .Where(student => student.AdmissionDate.Year == 2025
-    &&( student.User.LastLoginAtUtc <today.AddDays(-30)|| student.User.LastLoginAtUtc == null))
-    .OrderBy(student=>student.User.LastLoginAtUtc)
-    .Select(student => new { student.StudentNumber , Name = student.User.FirstName + " " + student.User.LastName , LastLogin= student.User.LastLoginAtUtc  })
+//var today = new DateTime(2026, 3, 15);
+//var students = db.StudentList
+//    .Where(student => student.AdmissionDate.Year == 2025
+//    &&( student.User.LastLoginAtUtc <today.AddDays(-30)|| student.User.LastLoginAtUtc == null))
+//    .OrderBy(student=>student.User.LastLoginAtUtc)
+//    .Select(student => new { student.StudentNumber , Name = student.User.FirstName + " " + student.User.LastName , LastLogin= student.User.LastLoginAtUtc  })
+//    .ToList();
+
+//IN another way using query syntax
+//var students2 = from student in db.StudentList
+//              where student.AdmissionDate.Year == 2025
+//              && (student.User.LastLoginAtUtc < today.AddDays(-30) || student.User.LastLoginAtUtc == null)
+//              orderby student.User.LastLoginAtUtc
+//              select new { student.StudentNumber, Name = student.User.FirstName + " " + student.User.LastName, LastLogin = student.User.LastLoginAtUtc };
+
+//foreach (var student in students2)
+//{
+//    Console.WriteLine($"{student.StudentNumber}: {student.Name} (Last Login: {student.LastLogin?.ToString("yyyy-MM-dd") ?? "Never"})");
+//}
+
+
+//Q02
+var courses = db.CourseList
+    .Where(course => course.Code == "CS101" )
+    .Select(course => new
+                      {
+                          course.Code,
+                          Modules = course.Modules.Select(module => new { module.Title, Lessonstime = module.Lessons.Sum(lesson => lesson.EstimatedMinutes) })
+                      })  
     .ToList();
 
 
-foreach (var student in students)
+foreach (var course in courses)
 {
-    Console.WriteLine($"{student.StudentNumber}: {student.Name} (Last Login: {student.LastLogin?.ToString("yyyy-MM-dd") ?? "Never"})");
+    Console.WriteLine($"{course.Code}: {string.Join(", ", course.Modules.Select(m => $"{m.Title} ({m.Lessonstime} mins)"))}");
 }
+//IN another way using query syntax
+var courses2 = from course in db.CourseList
+               where course.Code == "CS101"
+               select new
+               {
+                   course.Code,
+                   Modules = from module in course.Modules
+                             select new { module.Title, Lessonstime = module.Lessons.Sum(lesson => lesson.EstimatedMinutes) }
+               };
+
+
+
+
