@@ -100,34 +100,64 @@ foreach (var name in names)
 //                };
 
 //Q04
-var instructors = db.InstructorList
-    .Where(instructor => instructor.Department.Code == "SE")
-    .OrderBy(instructor => instructor.HireDate)
-    .Select(instructor => new
-    {
-        instructor.HireDate,
-        name = instructor.User.FirstName + " " + instructor.User.LastName,
-        instructor.AcademicTitle
-    })
-    .Take(5) .ToList();   
+//var instructors = db.InstructorList
+//    .Where(instructor => instructor.Department.Code == "SE")
+//    .OrderBy(instructor => instructor.HireDate)
+//    .Select(instructor => new
+//    {
+//        instructor.HireDate,
+//        name = instructor.User.FirstName + " " + instructor.User.LastName,
+//        instructor.AcademicTitle
+//    })
+//    .Take(5) .ToList();   
 
-foreach (var instructor in instructors)
+//foreach (var instructor in instructors)
+//{
+//    Console.WriteLine($"{instructor.HireDate.ToString("yyyy-MM-dd")} {instructor.name} , {instructor.AcademicTitle}");
+//}
+//Console.WriteLine();
+////IN another way using query syntax
+//var instructors2 = from instructor in db.InstructorList
+//                    where instructor.Department.Code == "SE"
+//                    orderby instructor.HireDate
+//                    select new
+//                    {
+//                        instructor.HireDate,
+//                        name = instructor.User.FirstName + " " + instructor.User.LastName,
+//                        instructor.AcademicTitle
+//                    };
+//instructors2 = instructors2.Take(5);
+//foreach (var instructor in instructors2)
+//{
+//    Console.WriteLine($"{instructor.HireDate.ToString("yyyy-MM-dd")} {instructor.name} , {instructor.AcademicTitle}");
+//}
+
+
+//Q05
+var studentSchedule = db.EnrollmentList
+    .Where(enrollment => enrollment.Student.StudentNumber == "S202500108" 
+    && enrollment.Section.Term.TermCode == "2026-SPRING"
+    && enrollment.EnrollmentStatus.Code == "ENROLLED")
+    .SelectMany(enrollment => enrollment.Section.MeetingSlots)
+    .OrderBy(slot => "SMTWRF".IndexOf(slot.DayCode))
+    .ThenBy(slot => slot.StartTime);
+foreach (var day in studentSchedule)
 {
-    Console.WriteLine($"{instructor.HireDate.ToString("yyyy-MM-dd")} {instructor.name} , {instructor.AcademicTitle}");
+    Console.WriteLine($"{day.DayCode} {day.StartTime.ToString("HH:mm")}-{day.EndTime.ToString("HH:mm")}  " +
+                      $"{day.Section.Course.Code} {day.Section.Course.Title}  @ {day.Section.Location}");
 }
 Console.WriteLine();
 //IN another way using query syntax
-var instructors2 = from instructor in db.InstructorList
-                    where instructor.Department.Code == "SE"
-                    orderby instructor.HireDate
-                    select new
-                    {
-                        instructor.HireDate,
-                        name = instructor.User.FirstName + " " + instructor.User.LastName,
-                        instructor.AcademicTitle
-                    };
-instructors2 = instructors2.Take(5);
-foreach (var instructor in instructors2)
+var studentSchedule2 = from enrollment in db.EnrollmentList
+                       where enrollment.Student.StudentNumber == "S202500108"
+                       && enrollment.Section.Term.TermCode == "2026-SPRING"
+                       && enrollment.EnrollmentStatus.Code == "ENROLLED"
+                       from slot in enrollment.Section.MeetingSlots
+                       orderby "SMTWRF".IndexOf(slot.DayCode), slot.StartTime
+                       select slot;
+foreach (var day in studentSchedule2)
 {
-    Console.WriteLine($"{instructor.HireDate.ToString("yyyy-MM-dd")} {instructor.name} , {instructor.AcademicTitle}");
-}
+    Console.WriteLine($"{day.DayCode} {day.StartTime.ToString("HH:mm")}-{day.EndTime.ToString("HH:mm")}  " +
+                      $"{day.Section.Course.Code} {day.Section.Course.Title}  @ {day.Section.Location}");
+} 
+
