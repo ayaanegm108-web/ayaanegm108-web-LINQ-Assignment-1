@@ -133,31 +133,82 @@ foreach (var name in names)
 //}
 
 
-//Q05
-var studentSchedule = db.EnrollmentList
-    .Where(enrollment => enrollment.Student.StudentNumber == "S202500108" 
-    && enrollment.Section.Term.TermCode == "2026-SPRING"
-    && enrollment.EnrollmentStatus.Code == "ENROLLED")
-    .SelectMany(enrollment => enrollment.Section.MeetingSlots)
-    .OrderBy(slot => "SMTWRF".IndexOf(slot.DayCode))
-    .ThenBy(slot => slot.StartTime);
-foreach (var day in studentSchedule)
-{
-    Console.WriteLine($"{day.DayCode} {day.StartTime.ToString("HH:mm")}-{day.EndTime.ToString("HH:mm")}  " +
-                      $"{day.Section.Course.Code} {day.Section.Course.Title}  @ {day.Section.Location}");
-}
-Console.WriteLine();
-//IN another way using query syntax
-var studentSchedule2 = from enrollment in db.EnrollmentList
-                       where enrollment.Student.StudentNumber == "S202500108"
-                       && enrollment.Section.Term.TermCode == "2026-SPRING"
-                       && enrollment.EnrollmentStatus.Code == "ENROLLED"
-                       from slot in enrollment.Section.MeetingSlots
-                       orderby "SMTWRF".IndexOf(slot.DayCode), slot.StartTime
-                       select slot;
-foreach (var day in studentSchedule2)
-{
-    Console.WriteLine($"{day.DayCode} {day.StartTime.ToString("HH:mm")}-{day.EndTime.ToString("HH:mm")}  " +
-                      $"{day.Section.Course.Code} {day.Section.Course.Title}  @ {day.Section.Location}");
-} 
+////Q05
+//var studentSchedule = db.EnrollmentList
+//    .Where(enrollment => enrollment.Student.StudentNumber == "S202500108" 
+//    && enrollment.Section.Term.TermCode == "2026-SPRING"
+//    && enrollment.EnrollmentStatus.Code == "ENROLLED")
+//    .SelectMany(enrollment => enrollment.Section.MeetingSlots)
+//    .OrderBy(slot => "SMTWRF".IndexOf(slot.DayCode))
+//    .ThenBy(slot => slot.StartTime);
+//foreach (var day in studentSchedule)
+//{
+//    Console.WriteLine($"{day.DayCode} {day.StartTime.ToString("HH:mm")}-{day.EndTime.ToString("HH:mm")}  " +
+//                      $"{day.Section.Course.Code} {day.Section.Course.Title}  @ {day.Section.Location}");
+//}
+//Console.WriteLine();
+////IN another way using query syntax
+//var studentSchedule2 = from enrollment in db.EnrollmentList
+//                       where enrollment.Student.StudentNumber == "S202500108"
+//                       && enrollment.Section.Term.TermCode == "2026-SPRING"
+//                       && enrollment.EnrollmentStatus.Code == "ENROLLED"
+//                       from slot in enrollment.Section.MeetingSlots
+//                       orderby "SMTWRF".IndexOf(slot.DayCode), slot.StartTime
+//                       select slot;
+//foreach (var day in studentSchedule2)
+//{
+//    Console.WriteLine($"{day.DayCode} {day.StartTime.ToString("HH:mm")}-{day.EndTime.ToString("HH:mm")}  " +
+//                      $"{day.Section.Course.Code} {day.Section.Course.Title}  @ {day.Section.Location}");
+//}
 
+
+//Q06
+var instructorSchedule = db.SectionInstructorList
+    .Where(si => si.Section.Term.TermCode == "2026-SPRING" 
+    && si.Instructor.EmployeeNumber == "EMP-2015-1000")
+     .Select(assignment => assignment.Section)
+     .Select(section => new
+     {
+         section.SectionCode,
+         section.Capacity,
+         Enrolled = section.Enrollments
+            .Count(enrollment => enrollment.EnrollmentStatus.Code == "ENROLLED"),
+         Waitlist = section.Enrollments
+            .Count(enrollment => enrollment.EnrollmentStatus.Code == "WAITLIST")
+     })
+      .Select(row => new
+      {
+          row.SectionCode,
+          row.Capacity,
+          row.Enrolled,
+          row.Waitlist,
+          FillPercent = (int)Math.Round(row.Enrolled * 100.0 / row.Capacity)
+      })
+    .OrderByDescending(row => row.FillPercent);
+foreach (var row in instructorSchedule)
+{
+    Console.WriteLine($"{row.SectionCode}  {row.Enrolled}/{row.Capacity} ({row.FillPercent}%)  waitlist {row.Waitlist}");
+}
+//IN another way using query syntax
+Console.WriteLine();
+var instructorSchedule2 = from si in db.SectionInstructorList
+                          where si.Section.Term.TermCode == "2026-SPRING"
+                          && si.Instructor.EmployeeNumber == "EMP-2015-1000"
+                          let section = si.Section
+                          let enrolledCount = section.Enrollments.Count(enrollment => enrollment.EnrollmentStatus.Code == "ENROLLED")
+                          let waitlistCount = section.Enrollments.Count(enrollment => enrollment.EnrollmentStatus.Code == "WAITLIST")
+                          let fillPercent = (int)Math.Round(enrolledCount * 100.0 / section.Capacity)
+                          orderby fillPercent descending
+                          select new
+                          {
+                              section.SectionCode,
+                              section.Capacity,
+                              Enrolled = enrolledCount,
+                              Waitlist = waitlistCount,
+                              FillPercent = fillPercent
+                          };
+foreach (var row in instructorSchedule2)
+
+{
+    Console.WriteLine($"{row.SectionCode}  {row.Enrolled}/{row.Capacity} ({row.FillPercent}%)  waitlist {row.Waitlist}");
+}
