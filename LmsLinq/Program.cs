@@ -75,28 +75,59 @@ foreach (var name in names)
 //                             select new { module.Title, Lessonstime = module.Lessons.Sum(lesson => lesson.EstimatedMinutes) }
 //               };
 
-//Q03
-var sections = db.SectionList
-    .Where(section => section.Term.TermCode == "2026-SPRING" && section.Enrollments.Count == 0)
-    .Select(section => new
+////Q03
+//var sections = db.SectionList
+//    .Where(section => section.Term.TermCode == "2026-SPRING" && section.Enrollments.Count == 0)
+//    .Select(section => new
+//    {
+//        section.SectionCode,
+//        section.Course.Title,
+//        section.Capacity
+//    });
+//foreach (var section in sections)
+//{
+//    Console.WriteLine($"{section.SectionCode}:    {section.Title} (Capacity: {section.Capacity})");
+//}
+
+////IN another way using query syntax
+//var sections2 = from section in db.SectionList
+//                where section.Term.TermCode == "2026-SPRING" && section.Enrollments.Count == 0
+//                select new
+//                {
+//                    section.SectionCode,
+//                    section.Course.Title,
+//                    section.Capacity
+//                };
+
+//Q04
+var instructors = db.InstructorList
+    .Where(instructor => instructor.Department.Code == "SE")
+    .OrderBy(instructor => instructor.HireDate)
+    .Select(instructor => new
     {
-        section.SectionCode,
-        section.Course.Title,
-        section.Capacity
-    });
-foreach (var section in sections)
+        instructor.HireDate,
+        name = instructor.User.FirstName + " " + instructor.User.LastName,
+        instructor.AcademicTitle
+    })
+    .Take(5) .ToList();   
+
+foreach (var instructor in instructors)
 {
-    Console.WriteLine($"{section.SectionCode}:    {section.Title} (Capacity: {section.Capacity})");
+    Console.WriteLine($"{instructor.HireDate.ToString("yyyy-MM-dd")} {instructor.name} , {instructor.AcademicTitle}");
 }
-
+Console.WriteLine();
 //IN another way using query syntax
-var sections2 = from section in db.SectionList
-                where section.Term.TermCode == "2026-SPRING" && section.Enrollments.Count == 0
-                select new
-                {
-                    section.SectionCode,
-                    section.Course.Title,
-                    section.Capacity
-                };
-
-
+var instructors2 = from instructor in db.InstructorList
+                    where instructor.Department.Code == "SE"
+                    orderby instructor.HireDate
+                    select new
+                    {
+                        instructor.HireDate,
+                        name = instructor.User.FirstName + " " + instructor.User.LastName,
+                        instructor.AcademicTitle
+                    };
+instructors2 = instructors2.Take(5);
+foreach (var instructor in instructors2)
+{
+    Console.WriteLine($"{instructor.HireDate.ToString("yyyy-MM-dd")} {instructor.name} , {instructor.AcademicTitle}");
+}
