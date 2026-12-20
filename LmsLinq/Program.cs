@@ -50,31 +50,53 @@ foreach (var name in names)
 //}
 
 
-//Q02
-var courses = db.CourseList
-    .Where(course => course.Code == "CS101" )
-    .Select(course => new
-                      {
-                          course.Code,
-                          Modules = course.Modules.Select(module => new { module.Title, Lessonstime = module.Lessons.Sum(lesson => lesson.EstimatedMinutes) })
-                      })  
-    .ToList();
+////Q02
+//var courses = db.CourseList
+//    .Where(course => course.Code == "CS101" )
+//    .Select(course => new
+//                      {
+//                          course.Code,
+//                          Modules = course.Modules.Select(module => new { module.Title, Lessonstime = module.Lessons.Sum(lesson => lesson.EstimatedMinutes) })
+//                      })  
+//    .ToList();
 
 
-foreach (var course in courses)
+//foreach (var course in courses)
+//{
+//    Console.WriteLine($"{course.Code}: {string.Join(", ", course.Modules.Select(m => $"{m.Title} ({m.Lessonstime} mins)"))}");
+//}
+////IN another way using query syntax
+//var courses2 = from course in db.CourseList
+//               where course.Code == "CS101"
+//               select new
+//               {
+//                   course.Code,
+//                   Modules = from module in course.Modules
+//                             select new { module.Title, Lessonstime = module.Lessons.Sum(lesson => lesson.EstimatedMinutes) }
+//               };
+
+//Q03
+var sections = db.SectionList
+    .Where(section => section.Term.TermCode == "2026-SPRING" && section.Enrollments.Count == 0)
+    .Select(section => new
+    {
+        section.SectionCode,
+        section.Course.Title,
+        section.Capacity
+    });
+foreach (var section in sections)
 {
-    Console.WriteLine($"{course.Code}: {string.Join(", ", course.Modules.Select(m => $"{m.Title} ({m.Lessonstime} mins)"))}");
+    Console.WriteLine($"{section.SectionCode}:    {section.Title} (Capacity: {section.Capacity})");
 }
+
 //IN another way using query syntax
-var courses2 = from course in db.CourseList
-               where course.Code == "CS101"
-               select new
-               {
-                   course.Code,
-                   Modules = from module in course.Modules
-                             select new { module.Title, Lessonstime = module.Lessons.Sum(lesson => lesson.EstimatedMinutes) }
-               };
-
-
+var sections2 = from section in db.SectionList
+                where section.Term.TermCode == "2026-SPRING" && section.Enrollments.Count == 0
+                select new
+                {
+                    section.SectionCode,
+                    section.Course.Title,
+                    section.Capacity
+                };
 
 
