@@ -213,36 +213,72 @@ foreach (var name in names)
 //    Console.WriteLine($"{row.SectionCode}  {row.Enrolled}/{row.Capacity} ({row.FillPercent}%)  waitlist {row.Waitlist}");
 //}
 
-//Q07
-var result = db.PaymentList
-    .Select(payment => new
-    {
-        payment.PaymentMethod.Name,
-        Total = payment.PaymentMethod.Payments.Sum(p => p.Amount),
-        Largest = payment.PaymentMethod.Payments.Any()
-            ? payment.PaymentMethod.Payments.Max(p => p.Amount) : 0m
-    }).Distinct().OrderByDescending(row => row.Total);
+////Q07
+//var result = db.PaymentList
+//    .Select(payment => new
+//    {
+//        payment.PaymentMethod.Name,
+//        Total = payment.PaymentMethod.Payments.Sum(p => p.Amount),
+//        Largest = payment.PaymentMethod.Payments.Any()
+//            ? payment.PaymentMethod.Payments.Max(p => p.Amount) : 0m
+//    }).Distinct().OrderByDescending(row => row.Total);
 
-foreach (var row in result)
+//foreach (var row in result)
+//{
+//    Console.WriteLine($"{row.Name}  {row.Total:N0} EGP  largest {row.Largest:N0}");
+//}
+
+////IN another way using query syntax
+//Console.WriteLine();
+//var result2 = from payment in db.PaymentList
+//              let method = payment.PaymentMethod
+//              group payment by method into g
+//              select new
+//              {
+//                  g.Key.Name,
+//                  Total = g.Sum(p => p.Amount),
+//                  Largest = g.Any() ? g.Max(p => p.Amount) : 0m
+//              } into row
+//              orderby row.Total descending
+//              select row;
+//foreach (var row in result2)
+//{
+//    Console.WriteLine($"{row.Name}  {row.Total:N0} EGP  largest {row.Largest:N0}");
+//}
+
+//Q08
+var currentTermId = db.AcademicTermList.Max(term => term.Id);
+var instructor_With_NO_Sections = db.InstructorList
+    .Where(instructor => !instructor.SectionAssignments
+        .Any(assignment => assignment.Section.TermId == currentTermId))
+    .Select(instructor => new
+    {
+        DepartmentCode = instructor.Department.Code,
+        Name = instructor.User.FirstName + " " + instructor.User.LastName,
+        instructor.AcademicTitle
+    })
+    .OrderBy(instructor => instructor.Name);
+
+foreach (var instructor in instructor_With_NO_Sections)
 {
-    Console.WriteLine($"{row.Name}  {row.Total:N0} EGP  largest {row.Largest:N0}");
+    Console.WriteLine($"{instructor.DepartmentCode}  {instructor.Name} ({instructor.AcademicTitle})");
+
 }
 
 //IN another way using query syntax
 Console.WriteLine();
-var result2 = from payment in db.PaymentList
-              let method = payment.PaymentMethod
-              group payment by method into g
-              select new
-              {
-                  g.Key.Name,
-                  Total = g.Sum(p => p.Amount),
-                  Largest = g.Any() ? g.Max(p => p.Amount) : 0m
-              } into row
-              orderby row.Total descending
-              select row;
-foreach (var row in result2)
-{
-    Console.WriteLine($"{row.Name}  {row.Total:N0} EGP  largest {row.Largest:N0}");
-}
+var instructor_With_NO_Sections2 = from instructor in db.InstructorList
+                                   where !instructor.SectionAssignments
+                                       .Any(assignment => assignment.Section.TermId == currentTermId)
+                                   orderby instructor.User.FirstName, instructor.User.LastName
+                                   select new
+                                   {
+                                       DepartmentCode = instructor.Department.Code,
+                                       Name = instructor.User.FirstName + " " + instructor.User.LastName,
+                                       instructor.AcademicTitle
+                                   };
+foreach (var instructor in instructor_With_NO_Sections2)
+ {
+     Console.WriteLine($"{instructor.DepartmentCode}  {instructor.Name} ({instructor.AcademicTitle})");
+ }
 
