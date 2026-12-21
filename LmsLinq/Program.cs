@@ -282,38 +282,59 @@ foreach (var name in names)
 //     Console.WriteLine($"{instructor.DepartmentCode}  {instructor.Name} ({instructor.AcademicTitle})");
 // }
 
-// Q09
-var searchText = "data";
+//// Q09
+//var searchText = "data";
 
-var mixedResults = db.CourseList
-    .Where(course => course.Title.ToLower().Contains(searchText))
-    .Cast<object>()
-    .Concat(db.ProgramList.Where(program => program.Name.ToLower().Contains(searchText)))
-    .Concat(db.DepartmentList.Where(department => department.Name.ToLower().Contains(searchText)))
-    .ToList();
+//var mixedResults = db.CourseList
+//    .Where(course => course.Title.ToLower().Contains(searchText))
+//    .Cast<object>()
+//    .Concat(db.ProgramList.Where(program => program.Name.ToLower().Contains(searchText)))
+//    .Concat(db.DepartmentList.Where(department => department.Name.ToLower().Contains(searchText)))
+//    .ToList();
 
-var coursesTab = mixedResults.OfType<Course>().ToList();
+//var coursesTab = mixedResults.OfType<Course>().ToList();
 
-Console.WriteLine($"{mixedResults.Count} results; Courses tab:");
-foreach (var course in coursesTab)
+//Console.WriteLine($"{mixedResults.Count} results; Courses tab:");
+//foreach (var course in coursesTab)
+//{
+//    Console.WriteLine($"{course.Code} {course.Title}");
+//}
+
+////IN another way using query syntax
+//Console.WriteLine();
+//var mixedResults2 = (from course in db.CourseList
+//                     where course.Title.ToLower().Contains(searchText)
+//                     select (object)course)
+//                    .Concat(from program in db.ProgramList
+//                            where program.Name.ToLower().Contains(searchText)
+//                            select (object)program)
+//                    .Concat(from department in db.DepartmentList
+//                            where department.Name.ToLower().Contains(searchText)
+//                            select (object)department)
+//                    .ToList();
+//foreach (var course in mixedResults2.OfType<Course>())
+//{
+//    Console.WriteLine($"{course.Code} {course.Title}");
+//}
+
+// Q10
+var promotions = db.SectionList
+    .Where(section => section.Term.TermCode == "2026-SPRING")
+    .Select(section => new
+    {
+        section.SectionCode,
+        section.Capacity,
+        Enrolled = section.Enrollments
+            .Count(enrollment => enrollment.EnrollmentStatus.Code == "ENROLLED"),
+        Next = section.Enrollments
+            .Where(enrollment => enrollment.EnrollmentStatus.Code == "WAITLIST"
+                              && enrollment.WaitlistPosition != null)
+            .OrderBy(enrollment => enrollment.WaitlistPosition)
+            .FirstOrDefault()
+    })
+    .Where(row => row.Enrolled < row.Capacity && row.Next != null);
+foreach (var row in promotions)
 {
-    Console.WriteLine($"{course.Code} {course.Title}");
-}
-
-//IN another way using query syntax
-Console.WriteLine();
-var mixedResults2 = (from course in db.CourseList
-                     where course.Title.ToLower().Contains(searchText)
-                     select (object)course)
-                    .Concat(from program in db.ProgramList
-                            where program.Name.ToLower().Contains(searchText)
-                            select (object)program)
-                    .Concat(from department in db.DepartmentList
-                            where department.Name.ToLower().Contains(searchText)
-                            select (object)department)
-                    .ToList();
-foreach (var course in mixedResults2.OfType<Course>())
-{
-    Console.WriteLine($"{course.Code} {course.Title}");
+    Console.WriteLine($"{row.SectionCode}   promote: {row.Next.Student.StudentNumber}  (waitlist #{row.Next.WaitlistPosition})");
 }
 
