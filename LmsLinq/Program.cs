@@ -28,21 +28,21 @@ foreach (var name in names)
     Console.WriteLine(name);
 }
 */
-// Q01
+////Q01
 //var today = new DateTime(2026, 3, 15);
 //var students = db.StudentList
 //    .Where(student => student.AdmissionDate.Year == 2025
-//    &&( student.User.LastLoginAtUtc <today.AddDays(-30)|| student.User.LastLoginAtUtc == null))
-//    .OrderBy(student=>student.User.LastLoginAtUtc)
-//    .Select(student => new { student.StudentNumber , Name = student.User.FirstName + " " + student.User.LastName , LastLogin= student.User.LastLoginAtUtc  })
+//    && (student.User.LastLoginAtUtc < today.AddDays(-30) || student.User.LastLoginAtUtc == null))
+//    .OrderBy(student => student.User.LastLoginAtUtc)
+//    .Select(student => new { student.StudentNumber, Name = student.User.FirstName + " " + student.User.LastName, LastLogin = student.User.LastLoginAtUtc })
 //    .ToList();
 
-//IN another way using query syntax
+////IN another way using query syntax
 //var students2 = from student in db.StudentList
-//              where student.AdmissionDate.Year == 2025
-//              && (student.User.LastLoginAtUtc < today.AddDays(-30) || student.User.LastLoginAtUtc == null)
-//              orderby student.User.LastLoginAtUtc
-//              select new { student.StudentNumber, Name = student.User.FirstName + " " + student.User.LastName, LastLogin = student.User.LastLoginAtUtc };
+//                where student.AdmissionDate.Year == 2025
+//                && (student.User.LastLoginAtUtc < today.AddDays(-30) || student.User.LastLoginAtUtc == null)
+//                orderby student.User.LastLoginAtUtc
+//                select new { student.StudentNumber, Name = student.User.FirstName + " " + student.User.LastName, LastLogin = student.User.LastLoginAtUtc };
 
 //foreach (var student in students2)
 //{
@@ -52,12 +52,12 @@ foreach (var name in names)
 
 ////Q02
 //var courses = db.CourseList
-//    .Where(course => course.Code == "CS101" )
+//    .Where(course => course.Code == "CS101")
 //    .Select(course => new
-//                      {
-//                          course.Code,
-//                          Modules = course.Modules.Select(module => new { module.Title, Lessonstime = module.Lessons.Sum(lesson => lesson.EstimatedMinutes) })
-//                      })  
+//    {
+//        course.Code,
+//        Modules = course.Modules.Select(module => new { module.Title, Lessonstime = module.Lessons.Sum(lesson => lesson.EstimatedMinutes) })
+//    })
 //    .ToList();
 
 
@@ -104,12 +104,12 @@ foreach (var name in names)
 //    .Where(instructor => instructor.Department.Code == "SE")
 //    .OrderBy(instructor => instructor.HireDate)
 //    .Select(instructor => new
-//    {
-//        instructor.HireDate,
-//        name = instructor.User.FirstName + " " + instructor.User.LastName,
-//        instructor.AcademicTitle
-//    })
-//    .Take(5) .ToList();   
+//                          {
+//                              instructor.HireDate,
+//                              name = instructor.User.FirstName + " " + instructor.User.LastName,
+//                              instructor.AcademicTitle
+//                          })
+//    .Take(5).ToList();
 
 //foreach (var instructor in instructors)
 //{
@@ -118,14 +118,14 @@ foreach (var name in names)
 //Console.WriteLine();
 ////IN another way using query syntax
 //var instructors2 = from instructor in db.InstructorList
-//                    where instructor.Department.Code == "SE"
-//                    orderby instructor.HireDate
-//                    select new
-//                    {
-//                        instructor.HireDate,
-//                        name = instructor.User.FirstName + " " + instructor.User.LastName,
-//                        instructor.AcademicTitle
-//                    };
+//                   where instructor.Department.Code == "SE"
+//                   orderby instructor.HireDate
+//                   select new
+//                   {
+//                       instructor.HireDate,
+//                       name = instructor.User.FirstName + " " + instructor.User.LastName,
+//                       instructor.AcademicTitle
+//                   };
 //instructors2 = instructors2.Take(5);
 //foreach (var instructor in instructors2)
 //{
@@ -135,7 +135,7 @@ foreach (var name in names)
 
 ////Q05
 //var studentSchedule = db.EnrollmentList
-//    .Where(enrollment => enrollment.Student.StudentNumber == "S202500108" 
+//    .Where(enrollment => enrollment.Student.StudentNumber == "S202500108"
 //    && enrollment.Section.Term.TermCode == "2026-SPRING"
 //    && enrollment.EnrollmentStatus.Code == "ENROLLED")
 //    .SelectMany(enrollment => enrollment.Section.MeetingSlots)
@@ -162,53 +162,87 @@ foreach (var name in names)
 //}
 
 
-//Q06
-var instructorSchedule = db.SectionInstructorList
-    .Where(si => si.Section.Term.TermCode == "2026-SPRING" 
-    && si.Instructor.EmployeeNumber == "EMP-2015-1000")
-     .Select(assignment => assignment.Section)
-     .Select(section => new
-     {
-         section.SectionCode,
-         section.Capacity,
-         Enrolled = section.Enrollments
-            .Count(enrollment => enrollment.EnrollmentStatus.Code == "ENROLLED"),
-         Waitlist = section.Enrollments
-            .Count(enrollment => enrollment.EnrollmentStatus.Code == "WAITLIST")
-     })
-      .Select(row => new
-      {
-          row.SectionCode,
-          row.Capacity,
-          row.Enrolled,
-          row.Waitlist,
-          FillPercent = (int)Math.Round(row.Enrolled * 100.0 / row.Capacity)
-      })
-    .OrderByDescending(row => row.FillPercent);
-foreach (var row in instructorSchedule)
+////Q06
+//var instructorSchedule = db.SectionInstructorList
+//    .Where(si => si.Section.Term.TermCode == "2026-SPRING"
+//    && si.Instructor.EmployeeNumber == "EMP-2015-1000")
+//     .Select(assignment => assignment.Section)
+//     .Select(section => new
+//     {
+//         section.SectionCode,
+//         section.Capacity,
+//         Enrolled = section.Enrollments
+//            .Count(enrollment => enrollment.EnrollmentStatus.Code == "ENROLLED"),
+//         Waitlist = section.Enrollments
+//            .Count(enrollment => enrollment.EnrollmentStatus.Code == "WAITLIST")
+//     })
+//      .Select(row => new
+//      {
+//          row.SectionCode,
+//          row.Capacity,
+//          row.Enrolled,
+//          row.Waitlist,
+//          FillPercent = (int)Math.Round(row.Enrolled * 100.0 / row.Capacity)
+//      })
+//    .OrderByDescending(row => row.FillPercent);
+//foreach (var row in instructorSchedule)
+//{
+//    Console.WriteLine($"{row.SectionCode}  {row.Enrolled}/{row.Capacity} ({row.FillPercent}%)  waitlist {row.Waitlist}");
+//}
+////IN another way using query syntax
+//Console.WriteLine();
+//var instructorSchedule2 = from si in db.SectionInstructorList
+//                          where si.Section.Term.TermCode == "2026-SPRING"
+//                          && si.Instructor.EmployeeNumber == "EMP-2015-1000"
+//                          let section = si.Section
+//                          let enrolledCount = section.Enrollments.Count(enrollment => enrollment.EnrollmentStatus.Code == "ENROLLED")
+//                          let waitlistCount = section.Enrollments.Count(enrollment => enrollment.EnrollmentStatus.Code == "WAITLIST")
+//                          let fillPercent = (int)Math.Round(enrolledCount * 100.0 / section.Capacity)
+//                          orderby fillPercent descending
+//                          select new
+//                          {
+//                              section.SectionCode,
+//                              section.Capacity,
+//                              Enrolled = enrolledCount,
+//                              Waitlist = waitlistCount,
+//                              FillPercent = fillPercent
+//                          };
+//foreach (var row in instructorSchedule2)
+
+//{
+//    Console.WriteLine($"{row.SectionCode}  {row.Enrolled}/{row.Capacity} ({row.FillPercent}%)  waitlist {row.Waitlist}");
+//}
+
+//Q07
+var result = db.PaymentList
+    .Select(payment => new
+    {
+        payment.PaymentMethod.Name,
+        Total = payment.PaymentMethod.Payments.Sum(p => p.Amount),
+        Largest = payment.PaymentMethod.Payments.Any()
+            ? payment.PaymentMethod.Payments.Max(p => p.Amount) : 0m
+    }).Distinct().OrderByDescending(row => row.Total);
+
+foreach (var row in result)
 {
-    Console.WriteLine($"{row.SectionCode}  {row.Enrolled}/{row.Capacity} ({row.FillPercent}%)  waitlist {row.Waitlist}");
+    Console.WriteLine($"{row.Name}  {row.Total:N0} EGP  largest {row.Largest:N0}");
 }
+
 //IN another way using query syntax
 Console.WriteLine();
-var instructorSchedule2 = from si in db.SectionInstructorList
-                          where si.Section.Term.TermCode == "2026-SPRING"
-                          && si.Instructor.EmployeeNumber == "EMP-2015-1000"
-                          let section = si.Section
-                          let enrolledCount = section.Enrollments.Count(enrollment => enrollment.EnrollmentStatus.Code == "ENROLLED")
-                          let waitlistCount = section.Enrollments.Count(enrollment => enrollment.EnrollmentStatus.Code == "WAITLIST")
-                          let fillPercent = (int)Math.Round(enrolledCount * 100.0 / section.Capacity)
-                          orderby fillPercent descending
-                          select new
-                          {
-                              section.SectionCode,
-                              section.Capacity,
-                              Enrolled = enrolledCount,
-                              Waitlist = waitlistCount,
-                              FillPercent = fillPercent
-                          };
-foreach (var row in instructorSchedule2)
-
+var result2 = from payment in db.PaymentList
+              let method = payment.PaymentMethod
+              group payment by method into g
+              select new
+              {
+                  g.Key.Name,
+                  Total = g.Sum(p => p.Amount),
+                  Largest = g.Any() ? g.Max(p => p.Amount) : 0m
+              } into row
+              orderby row.Total descending
+              select row;
+foreach (var row in result2)
 {
-    Console.WriteLine($"{row.SectionCode}  {row.Enrolled}/{row.Capacity} ({row.FillPercent}%)  waitlist {row.Waitlist}");
+    Console.WriteLine($"{row.Name}  {row.Total:N0} EGP  largest {row.Largest:N0}");
 }
+
