@@ -361,3 +361,16 @@ var paid = db.PaymentList
     .Sum(payment => payment.Amount);
 
 Console.WriteLine($"Total {total}  Paid {paid}  Remaining {total - paid}");
+
+// Q13
+
+var unpaidEmails = db.InvoiceList
+    .Where(invoice => invoice.TotalAmount > invoice.PaidAmount)
+    .Select(invoice => invoice.Student.User.Email)
+    .Distinct()
+    .OrderBy(email => email)
+    .ToList();
+foreach (var batch in unpaidEmails.Chunk(100))
+{
+    Console.WriteLine($"batch of {batch.Length}: {batch.First()} .. {batch.Last()}");
+}
