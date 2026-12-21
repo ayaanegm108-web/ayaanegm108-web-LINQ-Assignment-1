@@ -318,23 +318,46 @@ foreach (var name in names)
 //}
 
 // Q10
-var promotions = db.SectionList
-    .Where(section => section.Term.TermCode == "2026-SPRING")
-    .Select(section => new
+//var promotions = db.SectionList
+//    .Where(section => section.Term.TermCode == "2026-SPRING")
+//    .Select(section => new
+//    {
+//        section.SectionCode,
+//        section.Capacity,
+//        Enrolled = section.Enrollments
+//            .Count(enrollment => enrollment.EnrollmentStatus.Code == "ENROLLED"),
+//        Next = section.Enrollments
+//            .Where(enrollment => enrollment.EnrollmentStatus.Code == "WAITLIST"
+//                              && enrollment.WaitlistPosition != null)
+//            .OrderBy(enrollment => enrollment.WaitlistPosition)
+//            .FirstOrDefault()
+//    })
+//    .Where(row => row.Enrolled < row.Capacity && row.Next != null);
+//foreach (var row in promotions)
+//{
+//    Console.WriteLine($"{row.SectionCode}   promote: {row.Next.Student.StudentNumber}  (waitlist #{row.Next.WaitlistPosition})");
+//}
+
+//Q12
+var invoiceNumber = "INV-2026-SPRING-S202100014";
+
+var lines = db.InvoiceItemList
+    .Where(invoiceItem => invoiceItem.Invoice.InvoiceNumber == invoiceNumber)
+    .Select(invoiceItem => new
     {
-        section.SectionCode,
-        section.Capacity,
-        Enrolled = section.Enrollments
-            .Count(enrollment => enrollment.EnrollmentStatus.Code == "ENROLLED"),
-        Next = section.Enrollments
-            .Where(enrollment => enrollment.EnrollmentStatus.Code == "WAITLIST"
-                              && enrollment.WaitlistPosition != null)
-            .OrderBy(enrollment => enrollment.WaitlistPosition)
-            .FirstOrDefault()
+        invoiceItem.Description,
+        invoiceItem.LineAmount
     })
-    .Where(row => row.Enrolled < row.Capacity && row.Next != null);
-foreach (var row in promotions)
+    .ToList();
+
+foreach (var line in lines)
 {
-    Console.WriteLine($"{row.SectionCode}   promote: {row.Next.Student.StudentNumber}  (waitlist #{row.Next.WaitlistPosition})");
+    Console.WriteLine($"{line.Description,-35}{line.LineAmount,8}");
 }
 
+var total = lines.Sum(line => line.LineAmount);
+var paid = db.PaymentList
+    .Where(payment => payment.Invoice.InvoiceNumber == invoiceNumber)
+    .Sum(payment => payment.Amount);
+
+Console.WriteLine($"Total {total}  Paid {paid}  Remaining {total - paid}");
