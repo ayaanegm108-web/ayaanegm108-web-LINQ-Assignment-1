@@ -246,39 +246,74 @@ foreach (var name in names)
 //    Console.WriteLine($"{row.Name}  {row.Total:N0} EGP  largest {row.Largest:N0}");
 //}
 
-//Q08
-var currentTermId = db.AcademicTermList.Max(term => term.Id);
-var instructor_With_NO_Sections = db.InstructorList
-    .Where(instructor => !instructor.SectionAssignments
-        .Any(assignment => assignment.Section.TermId == currentTermId))
-    .Select(instructor => new
-    {
-        DepartmentCode = instructor.Department.Code,
-        Name = instructor.User.FirstName + " " + instructor.User.LastName,
-        instructor.AcademicTitle
-    })
-    .OrderBy(instructor => instructor.Name);
+////Q08
+//var currentTermId = db.AcademicTermList.Max(term => term.Id);
+//var instructor_With_NO_Sections = db.InstructorList
+//    .Where(instructor => !instructor.SectionAssignments
+//        .Any(assignment => assignment.Section.TermId == currentTermId))
+//    .Select(instructor => new
+//    {
+//        DepartmentCode = instructor.Department.Code,
+//        Name = instructor.User.FirstName + " " + instructor.User.LastName,
+//        instructor.AcademicTitle
+//    })
+//    .OrderBy(instructor => instructor.Name);
 
-foreach (var instructor in instructor_With_NO_Sections)
+//foreach (var instructor in instructor_With_NO_Sections)
+//{
+//    Console.WriteLine($"{instructor.DepartmentCode}  {instructor.Name} ({instructor.AcademicTitle})");
+
+//}
+
+////IN another way using query syntax
+//Console.WriteLine();
+//var instructor_With_NO_Sections2 = from instructor in db.InstructorList
+//                                   where !instructor.SectionAssignments
+//                                       .Any(assignment => assignment.Section.TermId == currentTermId)
+//                                   orderby instructor.User.FirstName, instructor.User.LastName
+//                                   select new
+//                                   {
+//                                       DepartmentCode = instructor.Department.Code,
+//                                       Name = instructor.User.FirstName + " " + instructor.User.LastName,
+//                                       instructor.AcademicTitle
+//                                   };
+//foreach (var instructor in instructor_With_NO_Sections2)
+// {
+//     Console.WriteLine($"{instructor.DepartmentCode}  {instructor.Name} ({instructor.AcademicTitle})");
+// }
+
+// Q09
+var searchText = "data";
+
+var mixedResults = db.CourseList
+    .Where(course => course.Title.ToLower().Contains(searchText))
+    .Cast<object>()
+    .Concat(db.ProgramList.Where(program => program.Name.ToLower().Contains(searchText)))
+    .Concat(db.DepartmentList.Where(department => department.Name.ToLower().Contains(searchText)))
+    .ToList();
+
+var coursesTab = mixedResults.OfType<Course>().ToList();
+
+Console.WriteLine($"{mixedResults.Count} results; Courses tab:");
+foreach (var course in coursesTab)
 {
-    Console.WriteLine($"{instructor.DepartmentCode}  {instructor.Name} ({instructor.AcademicTitle})");
-
+    Console.WriteLine($"{course.Code} {course.Title}");
 }
 
 //IN another way using query syntax
 Console.WriteLine();
-var instructor_With_NO_Sections2 = from instructor in db.InstructorList
-                                   where !instructor.SectionAssignments
-                                       .Any(assignment => assignment.Section.TermId == currentTermId)
-                                   orderby instructor.User.FirstName, instructor.User.LastName
-                                   select new
-                                   {
-                                       DepartmentCode = instructor.Department.Code,
-                                       Name = instructor.User.FirstName + " " + instructor.User.LastName,
-                                       instructor.AcademicTitle
-                                   };
-foreach (var instructor in instructor_With_NO_Sections2)
- {
-     Console.WriteLine($"{instructor.DepartmentCode}  {instructor.Name} ({instructor.AcademicTitle})");
- }
+var mixedResults2 = (from course in db.CourseList
+                     where course.Title.ToLower().Contains(searchText)
+                     select (object)course)
+                    .Concat(from program in db.ProgramList
+                            where program.Name.ToLower().Contains(searchText)
+                            select (object)program)
+                    .Concat(from department in db.DepartmentList
+                            where department.Name.ToLower().Contains(searchText)
+                            select (object)department)
+                    .ToList();
+foreach (var course in mixedResults2.OfType<Course>())
+{
+    Console.WriteLine($"{course.Code} {course.Title}");
+}
 
