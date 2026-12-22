@@ -431,20 +431,42 @@ foreach (var name in names)
 //    Console.WriteLine($"{row.Key.StudentNumber}    GPA  {row.Key.CurrentGpa:F2}  owes {row.First().Remaining:N0}");
 //}
 
-//Q18
-var hardest_Courses = db.EnrollmentList
-    .Where(Enrollment => Enrollment.Section.Term.TermCode == "2025-SPRING")
-    .GroupBy(Enrollment => Enrollment.Section.Course.Code)
-    .Select(courseGroup => new
-    {
-        minScore = courseGroup.Min(c => c.FinalScore),
-        maxScore = courseGroup.Max(c => c.FinalScore),
-        avgScore = courseGroup.Average(C => C.FinalScore),
-        Code = courseGroup.Key
-    }).OrderBy(course => course.avgScore)
-    .Take(5);
+////Q18
+//var hardest_Courses = db.EnrollmentList
+//    .Where(Enrollment => Enrollment.Section.Term.TermCode == "2025-SPRING")
+//    .GroupBy(Enrollment => Enrollment.Section.Course.Code)
+//    .Select(courseGroup => new
+//    {
+//        minScore = courseGroup.Min(c => c.FinalScore),
+//        maxScore = courseGroup.Max(c => c.FinalScore),
+//        avgScore = courseGroup.Average(C => C.FinalScore),
+//        Code = courseGroup.Key
+//    }).OrderBy(course => course.avgScore)
+//    .Take(5);
 
-foreach (var row in hardest_Courses)   
+//foreach (var row in hardest_Courses)   
+//{
+//    Console.WriteLine($"{row.Code} avg {row.avgScore:F2} min {row.minScore:F2}  max {row.maxScore:F2}  ");
+//}
+
+//Q19 
+var lastTerm = db.AcademicTermList.OrderByDescending(term => term.TermCode).Skip(1).FirstOrDefault();
+var studentCourses = db.EnrollmentList
+    .Where(enrollment => enrollment.Student.StudentNumber == "S202300178"
+     && enrollment.EnrollmentStatus.Code == "COMPLETED"
+     && enrollment.FinalGrade != null)
+    .OrderBy(enrollment => enrollment.Section.Term.StartDate)
+    .ThenBy(enrollment => enrollment.Section.Course.Code)
+    .Select(enrollment => new
+    {
+        enrollment.Section.Term.TermCode,
+        enrollment.Section.Course.Code,
+        enrollment.FinalGrade,
+        enrollment.Section.Course.CreditHours
+    })
+    .ToList();
+
+foreach (var row in studentCourses)
 {
-    Console.WriteLine($"{row.Code} avg {row.avgScore:F2} min {row.minScore:F2}  max {row.maxScore:F2}  ");
+    Console.WriteLine($"{row.TermCode:F2}  {row.Code :F2}  {row.FinalGrade:F2}    {row.CreditHours}h");
 }
