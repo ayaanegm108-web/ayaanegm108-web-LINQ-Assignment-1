@@ -338,39 +338,61 @@ foreach (var name in names)
 //    Console.WriteLine($"{row.SectionCode}   promote: {row.Next.Student.StudentNumber}  (waitlist #{row.Next.WaitlistPosition})");
 //}
 
-//Q12
-var invoiceNumber = "INV-2026-SPRING-S202100014";
+////Q12
+//var invoiceNumber = "INV-2026-SPRING-S202100014";
 
-var lines = db.InvoiceItemList
-    .Where(invoiceItem => invoiceItem.Invoice.InvoiceNumber == invoiceNumber)
-    .Select(invoiceItem => new
-    {
-        invoiceItem.Description,
-        invoiceItem.LineAmount
-    })
-    .ToList();
+//var lines = db.InvoiceItemList
+//    .Where(invoiceItem => invoiceItem.Invoice.InvoiceNumber == invoiceNumber)
+//    .Select(invoiceItem => new
+//    {
+//        invoiceItem.Description,
+//        invoiceItem.LineAmount
+//    })
+//    .ToList();
 
-foreach (var line in lines)
+//foreach (var line in lines)
+//{
+//    Console.WriteLine($"{line.Description,-35}{line.LineAmount,8}");
+//}
+
+//var total = lines.Sum(line => line.LineAmount);
+//var paid = db.PaymentList
+//    .Where(payment => payment.Invoice.InvoiceNumber == invoiceNumber)
+//    .Sum(payment => payment.Amount);
+
+//Console.WriteLine($"Total {total}  Paid {paid}  Remaining {total - paid}");
+
+//// Q13
+
+//var unpaidEmails = db.InvoiceList
+//    .Where(invoice => invoice.TotalAmount > invoice.PaidAmount)
+//    .Select(invoice => invoice.Student.User.Email)
+//    .Distinct()
+//    .OrderBy(email => email)
+//    .ToList();
+//foreach (var batch in unpaidEmails.Chunk(100))
+//{
+//    Console.WriteLine($"batch of {batch.Length}: {batch.First()} .. {batch.Last()}");
+//}
+
+//Q14
+
+
+//Q15 => did not match the number of rows in the sample output=> got an issue here 
+var probationCourses = db.StudentList
+    .Where(student => student.CurrentGpa < 2.0m)
+    .SelectMany(student => student.Enrollments
+        .Where(enrollment => enrollment.Section.Term.TermCode == "2026-SPRING"
+            && enrollment.AttendanceRecords.Any(record => record.AttendanceStatus.Code == "ABSENT"))
+        .Select(enrollment => new
+                              {
+                                  student.StudentNumber,
+                                  student.CurrentGpa,
+                                  enrollment.Section.Course.Code
+                              }));
+
+foreach (var row in probationCourses)
 {
-    Console.WriteLine($"{line.Description,-35}{line.LineAmount,8}");
+    Console.WriteLine($"{row.StudentNumber} {row.CurrentGpa:F2}  {row.Code}");
 }
-
-var total = lines.Sum(line => line.LineAmount);
-var paid = db.PaymentList
-    .Where(payment => payment.Invoice.InvoiceNumber == invoiceNumber)
-    .Sum(payment => payment.Amount);
-
-Console.WriteLine($"Total {total}  Paid {paid}  Remaining {total - paid}");
-
-// Q13
-
-var unpaidEmails = db.InvoiceList
-    .Where(invoice => invoice.TotalAmount > invoice.PaidAmount)
-    .Select(invoice => invoice.Student.User.Email)
-    .Distinct()
-    .OrderBy(email => email)
-    .ToList();
-foreach (var batch in unpaidEmails.Chunk(100))
-{
-    Console.WriteLine($"batch of {batch.Length}: {batch.First()} .. {batch.Last()}");
-}
+//Q16
