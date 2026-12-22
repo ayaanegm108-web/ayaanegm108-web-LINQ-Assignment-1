@@ -450,23 +450,38 @@ foreach (var name in names)
 //}
 
 //Q19 
-var lastTerm = db.AcademicTermList.OrderByDescending(term => term.TermCode).Skip(1).FirstOrDefault();
-var studentCourses = db.EnrollmentList
-    .Where(enrollment => enrollment.Student.StudentNumber == "S202300178"
-     && enrollment.EnrollmentStatus.Code == "COMPLETED"
-     && enrollment.FinalGrade != null)
-    .OrderBy(enrollment => enrollment.Section.Term.StartDate)
-    .ThenBy(enrollment => enrollment.Section.Course.Code)
-    .Select(enrollment => new
-    {
-        enrollment.Section.Term.TermCode,
-        enrollment.Section.Course.Code,
-        enrollment.FinalGrade,
-        enrollment.Section.Course.CreditHours
-    })
-    .ToList();
+//var lastTerm = db.AcademicTermList.OrderByDescending(term => term.TermCode).Skip(1).FirstOrDefault();
+//var studentCourses = db.EnrollmentList
+//    .Where(enrollment => enrollment.Student.StudentNumber == "S202300178"
+//     && enrollment.EnrollmentStatus.Code == "COMPLETED"
+//     && enrollment.FinalGrade != null)
+//    .OrderBy(enrollment => enrollment.Section.Term.StartDate)
+//    .ThenBy(enrollment => enrollment.Section.Course.Code)
+//    .Select(enrollment => new
+//    {
+//        enrollment.Section.Term.TermCode,
+//        enrollment.Section.Course.Code,
+//        enrollment.FinalGrade,
+//        enrollment.Section.Course.CreditHours
+//    })
+//    .ToList();
 
-foreach (var row in studentCourses)
-{
-    Console.WriteLine($"{row.TermCode:F2}  {row.Code :F2}  {row.FinalGrade:F2}    {row.CreditHours}h");
-}
+//foreach (var row in studentCourses)
+//{
+//    Console.WriteLine($"{row.TermCode:F2}  {row.Code :F2}  {row.FinalGrade:F2}    {row.CreditHours}h");
+//}
+
+//Q20 =>red flag
+// Q20
+var coursesNeedingSection = db.SectionList
+    .Where(section => section.Term.TermCode == "2026-SPRING")
+    .GroupBy(section => section.Course.Code)
+    .Where(courseGroup =>
+        courseGroup.All(section => section.Enrollments
+            .Count(enrollment => enrollment.EnrollmentStatus.CountsTowardCapacity) * 100 >= section.Capacity * 80)
+        && courseGroup.Any(section => section.Enrollments
+            .Any(enrollment => enrollment.EnrollmentStatus.Code == "WAITLIST")))
+    .Select(courseGroup => new { Code = courseGroup.Key, SectionCount = courseGroup.Count() });
+
+foreach (var course in coursesNeedingSection)
+    Console.WriteLine($"{course.Code}: {course.SectionCount} sections");
