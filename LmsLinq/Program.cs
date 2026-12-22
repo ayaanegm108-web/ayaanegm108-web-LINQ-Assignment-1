@@ -395,20 +395,38 @@ foreach (var name in names)
 //{
 //    Console.WriteLine($"{row.StudentNumber} {row.CurrentGpa:F2}  {row.Code}");
 //}
-//Q16
-var commited_stugents = db.EnrollmentList
-    .Where(enrollment => enrollment.Section.Term.TermCode == "2025-SPRING"
-            &&  enrollment.AttendanceRecords.Any()
-            &&  enrollment.AttendanceRecords.Count == enrollment.Section.AttendanceSessions.Count
-            && enrollment.AttendanceRecords.All(record => record.AttendanceStatus.CountsAsPresent
-                                                      && record.MinutesLate == 0)
-    ).Select(enrollment => new
+////Q16
+//var commited_stugents = db.EnrollmentList
+//    .Where(enrollment => enrollment.Section.Term.TermCode == "2025-SPRING"
+//            &&  enrollment.AttendanceRecords.Any()
+//            &&  enrollment.AttendanceRecords.Count == enrollment.Section.AttendanceSessions.Count
+//            && enrollment.AttendanceRecords.All(record => record.AttendanceStatus.CountsAsPresent
+//                                                      && record.MinutesLate == 0)
+//    ).Select(enrollment => new
+//    {
+//        enrollment.Student.StudentNumber,
+//        enrollment.Section.Course.Code,
+//        enrollment.Section.AttendanceSessions.Count
+//    }).ToList();
+//foreach (var row in commited_stugents)
+//{
+//    Console.WriteLine($"{row.StudentNumber}  {row.Code}  {row.Count}");
+//}
+
+//Q17
+var students_At_Risk = db.InvoiceList
+    .Where(Invoice => Invoice.Student.CurrentGpa < 2.0m 
+    && Invoice.TotalAmount > Invoice.PaidAmount)
+    .Select(Invoice => new
     {
-        enrollment.Student.StudentNumber,
-        enrollment.Section.Course.Code,
-        enrollment.Section.AttendanceSessions.Count
-    }).ToList();
-foreach (var row in commited_stugents)
+        Invoice.Student.StudentNumber,
+        Invoice.Student.CurrentGpa,
+        Remaining = (Invoice.TotalAmount - Invoice.PaidAmount)
+    }).OrderBy(student => student.CurrentGpa)
+    .ThenByDescending(student => student.Remaining)
+    .GroupBy(student => new { student.StudentNumber, student.CurrentGpa })
+    .ToList();
+foreach(var row in students_At_Risk)
 {
-    Console.WriteLine($"{row.StudentNumber}  {row.Code}  {row.Count}");
+    Console.WriteLine($"{row.Key.StudentNumber}    GPA  {row.Key.CurrentGpa:F2}  owes {row.First().Remaining:N0}");
 }
