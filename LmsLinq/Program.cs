@@ -413,20 +413,38 @@ foreach (var name in names)
 //    Console.WriteLine($"{row.StudentNumber}  {row.Code}  {row.Count}");
 //}
 
-//Q17
-var students_At_Risk = db.InvoiceList
-    .Where(Invoice => Invoice.Student.CurrentGpa < 2.0m 
-    && Invoice.TotalAmount > Invoice.PaidAmount)
-    .Select(Invoice => new
+////Q17
+//var students_At_Risk = db.InvoiceList
+//    .Where(Invoice => Invoice.Student.CurrentGpa < 2.0m 
+//    && Invoice.TotalAmount > Invoice.PaidAmount)
+//    .Select(Invoice => new
+//    {
+//        Invoice.Student.StudentNumber,
+//        Invoice.Student.CurrentGpa,
+//        Remaining = (Invoice.TotalAmount - Invoice.PaidAmount)
+//    }).OrderBy(student => student.CurrentGpa)
+//    .ThenByDescending(student => student.Remaining)
+//    .GroupBy(student => new { student.StudentNumber, student.CurrentGpa })
+//    .ToList();
+//foreach(var row in students_At_Risk)
+//{
+//    Console.WriteLine($"{row.Key.StudentNumber}    GPA  {row.Key.CurrentGpa:F2}  owes {row.First().Remaining:N0}");
+//}
+
+//Q18
+var hardest_Courses = db.EnrollmentList
+    .Where(Enrollment => Enrollment.Section.Term.TermCode == "2025-SPRING")
+    .GroupBy(Enrollment => Enrollment.Section.Course.Code)
+    .Select(courseGroup => new
     {
-        Invoice.Student.StudentNumber,
-        Invoice.Student.CurrentGpa,
-        Remaining = (Invoice.TotalAmount - Invoice.PaidAmount)
-    }).OrderBy(student => student.CurrentGpa)
-    .ThenByDescending(student => student.Remaining)
-    .GroupBy(student => new { student.StudentNumber, student.CurrentGpa })
-    .ToList();
-foreach(var row in students_At_Risk)
+        minScore = courseGroup.Min(c => c.FinalScore),
+        maxScore = courseGroup.Max(c => c.FinalScore),
+        avgScore = courseGroup.Average(C => C.FinalScore),
+        Code = courseGroup.Key
+    }).OrderBy(course => course.avgScore)
+    .Take(5);
+
+foreach (var row in hardest_Courses)   
 {
-    Console.WriteLine($"{row.Key.StudentNumber}    GPA  {row.Key.CurrentGpa:F2}  owes {row.First().Remaining:N0}");
+    Console.WriteLine($"{row.Code} avg {row.avgScore:F2} min {row.minScore:F2}  max {row.maxScore:F2}  ");
 }
