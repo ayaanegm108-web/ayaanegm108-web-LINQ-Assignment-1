@@ -379,20 +379,36 @@ foreach (var name in names)
 
 
 //Q15 => did not match the number of rows in the sample output=> got an issue here 
-var probationCourses = db.StudentList
-    .Where(student => student.CurrentGpa < 2.0m)
-    .SelectMany(student => student.Enrollments
-        .Where(enrollment => enrollment.Section.Term.TermCode == "2026-SPRING"
-            && enrollment.AttendanceRecords.Any(record => record.AttendanceStatus.Code == "ABSENT"))
-        .Select(enrollment => new
-                              {
-                                  student.StudentNumber,
-                                  student.CurrentGpa,
-                                  enrollment.Section.Course.Code
-                              }));
+//var probationCourses = db.StudentList
+//    .Where(student => student.CurrentGpa < 2.0m)
+//    .SelectMany(student => student.Enrollments
+//        .Where(enrollment => enrollment.Section.Term.TermCode == "2026-SPRING"
+//            && enrollment.AttendanceRecords.Any(record => record.AttendanceStatus.Code == "ABSENT"))
+//        .Select(enrollment => new
+//                              {
+//                                  student.StudentNumber,
+//                                  student.CurrentGpa,
+//                                  enrollment.Section.Course.Code
+//                              }));
 
-foreach (var row in probationCourses)
-{
-    Console.WriteLine($"{row.StudentNumber} {row.CurrentGpa:F2}  {row.Code}");
-}
+//foreach (var row in probationCourses)
+//{
+//    Console.WriteLine($"{row.StudentNumber} {row.CurrentGpa:F2}  {row.Code}");
+//}
 //Q16
+var commited_stugents = db.EnrollmentList
+    .Where(enrollment => enrollment.Section.Term.TermCode == "2025-SPRING"
+            &&  enrollment.AttendanceRecords.Any()
+            &&  enrollment.AttendanceRecords.Count == enrollment.Section.AttendanceSessions.Count
+            && enrollment.AttendanceRecords.All(record => record.AttendanceStatus.CountsAsPresent
+                                                      && record.MinutesLate == 0)
+    ).Select(enrollment => new
+    {
+        enrollment.Student.StudentNumber,
+        enrollment.Section.Course.Code,
+        enrollment.Section.AttendanceSessions.Count
+    }).ToList();
+foreach (var row in commited_stugents)
+{
+    Console.WriteLine($"{row.StudentNumber}  {row.Code}  {row.Count}");
+}
